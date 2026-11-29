@@ -1,9 +1,18 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { json, readJson } from "../http.ts";
-import { createNote, deleteNote, getNote, listNotes } from "../store.ts";
+import { countNotes, createNote, deleteNote, getNote, listNotesPage } from "../store.ts";
+
+const DEFAULT_PAGE_SIZE = 20;
 
 export async function handleNotes(req: IncomingMessage, res: ServerResponse, id?: string): Promise<void> {
-  if (req.method === "GET" && !id) return json(res, 200, await listNotes());
+  if (req.method === "GET" && !id) {
+    const query = new URL(req.url ?? "/", "http://localhost").searchParams;
+    const page = Number(query.get("page") ?? 1);
+    const limit = Number(query.get("limit") ?? DEFAULT_PAGE_SIZE);
+    const notes = await listNotesPage(page * limit, limit);
+    const total = countNotes();
+    return json(res, 200, { notes, page, limit, total });
+  }
 
   if (req.method === "GET" && id) {
     const note = await getNote(id);

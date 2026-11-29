@@ -11,6 +11,15 @@ export async function listNotes(): Promise<Note[]> {
   return [...notes.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
+export async function listNotesPage(offset: number, limit: number): Promise<Note[]> {
+  const all = await listNotes();
+  return all.slice(offset, offset + limit);
+}
+
+export async function countNotes(): Promise<number> {
+  return notes.size;
+}
+
 export async function getNote(id: string): Promise<Note | undefined> {
   return notes.get(id);
 }
